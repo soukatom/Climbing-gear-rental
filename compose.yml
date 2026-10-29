@@ -1,14 +1,15 @@
-version: '3.8'
-
 services:
-  db:
-    image: postgres:15
+  postgres:
+    image: postgres:17
     container_name: lezecka_db
     environment:
+      POSTGRES_DB: pujcovna
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: heslo123
-      POSTGRES_DB: pujcovna
     ports:
       - "5432:5432"
     volumes:
-      - ./db_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
