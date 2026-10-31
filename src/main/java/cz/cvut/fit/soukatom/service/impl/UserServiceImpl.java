@@ -1,0 +1,61 @@
+package cz.cvut.fit.soukatom.service.impl;
+
+import cz.cvut.fit.soukatom.dto.UserCreateDto;
+import cz.cvut.fit.soukatom.dto.UserDto;
+import cz.cvut.fit.soukatom.dto.UserUpdateDto;
+import cz.cvut.fit.soukatom.dto.mapper.UserMapper;
+import cz.cvut.fit.soukatom.entity.User;
+import cz.cvut.fit.soukatom.repository.UserRepository;
+import cz.cvut.fit.soukatom.service.UserService;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+
+    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper) {
+        this.userRepository = userRepository;
+        this.userMapper = userMapper;
+    }
+
+    private User getEntityById(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User" + userId + "not found"));
+    }
+
+    @Override
+    public UserDto create(UserCreateDto userCreateDto) {
+        User user = userMapper.toEntity(userCreateDto);
+        user.setRole(User.UserRole.CUSTOMER);
+        userRepository.save(user);
+        return userMapper.toDto(user);
+    }
+
+    @Override
+    public UserDto findById(Long userId) {
+        return userMapper.toDto(getEntityById(userId));
+    }
+
+    @Override
+    public List<UserDto> getAll() {
+        List<User> users = userRepository.findAll();
+        return users.stream().map(userMapper::toDto).toList();
+    }
+
+    @Override
+    public UserDto update(UserUpdateDto userUpdateDto) {
+        User user = getEntityById(userUpdateDto.getUserId());
+        userMapper.updateEntity(userUpdateDto, user);
+        return userMapper.toDto(userRepository.save(user));
+    }
+
+    @Override
+    public void delete(Long userId) {
+        userRepository.delete(getEntityById(userId));
+    }
+}
