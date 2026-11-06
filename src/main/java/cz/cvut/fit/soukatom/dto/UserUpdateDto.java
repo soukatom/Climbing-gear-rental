@@ -3,23 +3,13 @@ package cz.cvut.fit.soukatom.dto;
 import java.time.LocalDate;
 
 public class UserUpdateDto {
-    private Long userId;
     private String firstName;
     private String lastName;
     private LocalDate birthDate;
     private String phone;
     private String email;
-    private String password;
 
     public UserUpdateDto() {
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
     }
 
     public String getFirstName() {
@@ -60,13 +50,5 @@ public class UserUpdateDto {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 }

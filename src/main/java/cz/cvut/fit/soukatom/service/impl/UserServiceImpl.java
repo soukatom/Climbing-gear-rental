@@ -2,6 +2,7 @@ package cz.cvut.fit.soukatom.service.impl;
 
 import cz.cvut.fit.soukatom.dto.UserCreateDto;
 import cz.cvut.fit.soukatom.dto.UserDto;
+import cz.cvut.fit.soukatom.dto.UserPasswordDto;
 import cz.cvut.fit.soukatom.dto.UserUpdateDto;
 import cz.cvut.fit.soukatom.dto.mapper.UserMapper;
 import cz.cvut.fit.soukatom.entity.User;
@@ -48,10 +49,17 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto update(UserUpdateDto userUpdateDto) {
-        User user = getEntityById(userUpdateDto.getUserId());
+    public UserDto update(Long userId, UserUpdateDto userUpdateDto) {
+        User user = getEntityById(userId);
         userMapper.updateEntity(userUpdateDto, user);
         return userMapper.toDto(userRepository.save(user));
+    }
+
+    @Override
+    public void updatePassword(Long userId, UserPasswordDto userPasswordDto) {
+        User user = getEntityById(userId);
+        user.setPassword(userPasswordDto.getPassword());
+        userRepository.save(user);
     }
 
     @Override
