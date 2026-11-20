@@ -7,7 +7,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "users")
 public class User {
-    public enum UserRole { ADMIN, CUSTOMER, EMPLOYEE }
+    public enum UserRole { ROLE_ADMIN, ROLE_CUSTOMER, ROLE_EMPLOYEE}
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long userId;
@@ -36,7 +36,7 @@ public class User {
         this.phone = phone;
         this.email = email;
         this.password = password;
-        this.role = UserRole.CUSTOMER;
+        this.role = UserRole.ROLE_CUSTOMER;
     }
 
     public Long getUserId() {

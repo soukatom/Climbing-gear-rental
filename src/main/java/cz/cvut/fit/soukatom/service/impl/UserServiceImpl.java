@@ -35,7 +35,7 @@ public class UserServiceImpl implements UserService {
         User user = userMapper.toEntity(userCreateDto);
         if (userRepository.existsByEmail(user.getEmail()) || userRepository.existsByPhone(user.getPhone()))
             throw new EntityAlreadyExistsException("User already exists");
-        user.setRole(User.UserRole.CUSTOMER);
+        user.setRole(User.UserRole.ROLE_CUSTOMER);
         userRepository.save(user);
         return userMapper.toDto(user);
     }
