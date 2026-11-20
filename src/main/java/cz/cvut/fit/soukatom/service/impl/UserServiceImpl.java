@@ -10,6 +10,7 @@ import cz.cvut.fit.soukatom.exception.EntityAlreadyExistsException;
 import cz.cvut.fit.soukatom.exception.EntityNotFoundException;
 import cz.cvut.fit.soukatom.repository.UserRepository;
 import cz.cvut.fit.soukatom.service.UserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,10 +20,12 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper) {
+    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     private User getEntityById(Long userId) {
@@ -36,6 +39,7 @@ public class UserServiceImpl implements UserService {
         if (userRepository.existsByEmail(user.getEmail()) || userRepository.existsByPhone(user.getPhone()))
             throw new EntityAlreadyExistsException("User already exists");
         user.setRole(User.UserRole.ROLE_CUSTOMER);
+        user.setPassword(passwordEncoder.encode(userCreateDto.getPassword()));
         userRepository.save(user);
         return userMapper.toDto(user);
     }
@@ -67,7 +71,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updatePassword(Long userId, UserPasswordDto userPasswordDto) {
         User user = getEntityById(userId);
-        user.setPassword(userPasswordDto.getPassword());
+        user.setPassword(passwordEncoder.encode(userPasswordDto.getPassword()));
         userRepository.save(user);
     }
 
