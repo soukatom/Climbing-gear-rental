@@ -36,8 +36,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto create(UserCreateDto userCreateDto) {
         User user = userMapper.toEntity(userCreateDto);
-        if (userRepository.existsByEmail(user.getEmail()) || userRepository.existsByPhone(user.getPhone()))
-            throw new EntityAlreadyExistsException("User already exists");
+        if (userRepository.existsByEmail(user.getEmail()))
+            throw new EntityAlreadyExistsException("User with " + user.getEmail() + " already exists");
+        if (userRepository.existsByPhone(user.getPhone()))
+            throw new EntityAlreadyExistsException("User with " + user.getPhone() + " already exists");
         user.setRole(User.UserRole.ROLE_CUSTOMER);
         user.setPassword(passwordEncoder.encode(userCreateDto.getPassword()));
         userRepository.save(user);
@@ -61,9 +63,9 @@ public class UserServiceImpl implements UserService {
         String newEmail = userUpdateDto.getEmail();
         String newPhone = userUpdateDto.getPhone();
         if (!user.getEmail().equals(newEmail) && userRepository.existsByEmail(newEmail))
-            throw new EntityAlreadyExistsException("Email already used by another user");
+            throw new EntityAlreadyExistsException("Email " + newEmail + " already used by another user");
         if (!user.getPhone().equals(newPhone) && userRepository.existsByPhone(newPhone))
-            throw new EntityAlreadyExistsException("Phone already used by another user");
+            throw new EntityAlreadyExistsException("Phone " + newPhone + " already used by another user");
         userMapper.updateEntity(userUpdateDto, user);
         return userMapper.toDto(userRepository.save(user));
     }
