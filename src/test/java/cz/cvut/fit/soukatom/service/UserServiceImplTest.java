@@ -44,7 +44,8 @@ public class UserServiceImplTest {
         when(userRepository.findById(0L))
                 .thenReturn(Optional.of(user));
         UserDto result = userService.findById(0L);
-        assertThat(result.getFirstName().equals("Jan") && result.getLastName().equals("Novák"));
+        assertThat(result.getFirstName().equals("Jan"));
+        assertThat(result.getLastName().equals("Novák"));
     }
 
     @Test
@@ -59,8 +60,8 @@ public class UserServiceImplTest {
     @DisplayName("create: existing user email -> EntityAlreadyExistsException")
     void createThrowsWhenEmailExists() {
         when(userRepository.existsByEmail("novakjan@email.com")).thenReturn(true);
-
-        assertThatThrownBy(() -> userService.create(new UserCreateDto("Jan", "Novák", LocalDate.now(), "777666555", "novakjan@email.com", passwordEncoder.encode("x"))))
+        UserCreateDto newTestUser = new UserCreateDto("Jan", "Novák", LocalDate.now(), "777666555", "novakjan@email.com", passwordEncoder.encode("x"));
+        assertThatThrownBy(() -> userService.create(newTestUser))
                 .isInstanceOf(EntityAlreadyExistsException.class)
                 .hasMessageContaining("novakjan@email.com");
 
