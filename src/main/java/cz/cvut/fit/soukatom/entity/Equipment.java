@@ -25,7 +25,6 @@ public class Equipment {
     private LocalDate manufactureDate;
     private String condition;
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb")
     private Map<String, Object> parameters;
     @Enumerated(EnumType.STRING)
     private EquipmentType type;
