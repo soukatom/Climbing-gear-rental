@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,7 +44,7 @@ public class EquipmentController {
     @ApiResponse(responseCode = "409", description = "Equipment with this inventory number already exists", content = @Content)
     @PostMapping
     public ResponseEntity<EquipmentDto> create(@RequestBody EquipmentCreateDto equipmentCreateDto) {
-        return ResponseEntity.ok(equipmentService.create(equipmentCreateDto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(equipmentService.create(equipmentCreateDto));
     }
 
     @Operation(summary = "Update equipment")
@@ -62,6 +63,6 @@ public class EquipmentController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable(value = "id") Long id) {
         equipmentService.delete(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

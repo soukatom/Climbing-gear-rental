@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -46,7 +47,7 @@ public class UserController {
     @ApiResponse(responseCode = "409", description = "User already exists", content = @Content)
     @PostMapping
     public ResponseEntity<UserDto> create(@RequestBody UserCreateDto userCreateDto) {
-        return ResponseEntity.ok(userService.create(userCreateDto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(userCreateDto));
     }
 
     @Operation(summary = "Update user")
@@ -65,7 +66,7 @@ public class UserController {
     @PatchMapping("/{id}/password")
     public ResponseEntity<Void> updatePassword(@PathVariable(value = "id") Long userId, @RequestBody UserPasswordDto userPasswordDto) {
         userService.updatePassword(userId, userPasswordDto);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Delete user")
