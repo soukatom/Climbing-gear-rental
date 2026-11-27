@@ -12,6 +12,14 @@ public class UserUpdateDto {
     public UserUpdateDto() {
     }
 
+    public UserUpdateDto(String firstName, String lastName, LocalDate birthDate, String phone, String email) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.birthDate = birthDate;
+        this.phone = phone;
+        this.email = email;
+    }
+
     public String getFirstName() {
         return firstName;
     }

@@ -16,6 +16,16 @@ public class UserDto {
     public UserDto() {
     }
 
+    public UserDto(Long userId, String firstName, String lastName, LocalDate birthDate, String phone, String email, User.UserRole role) {
+        this.userId = userId;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.birthDate = birthDate;
+        this.phone = phone;
+        this.email = email;
+        this.role = role;
+    }
+
     public Long getUserId() {
         return userId;
     }

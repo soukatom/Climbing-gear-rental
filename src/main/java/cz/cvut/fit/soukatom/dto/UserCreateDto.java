@@ -13,6 +13,15 @@ public class UserCreateDto {
     public UserCreateDto() {
     }
 
+    public UserCreateDto(String firstName, String lastName, LocalDate birthDate, String phone, String email, String password) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.birthDate = birthDate;
+        this.phone = phone;
+        this.email = email;
+        this.password = password;
+    }
+
     public String getFirstName() {
         return firstName;
     }
