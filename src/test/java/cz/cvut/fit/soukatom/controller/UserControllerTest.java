@@ -59,7 +59,7 @@ public class UserControllerTest {
 
     @Test
     @DisplayName("DELETE own account -> 204")
-    void userCannotDeleteOwnAccount() throws Exception {
+    void userCanDeleteOwnAccount() throws Exception {
         mockMvc.perform(delete("/api/users/0").with(user(createCustomerDetails(0L))))
                 .andExpect(status().isNoContent());
     }
