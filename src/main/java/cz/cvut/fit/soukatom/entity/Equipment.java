@@ -12,11 +12,14 @@ import java.util.Map;
 public class Equipment {
     public enum EquipmentType {SHOES, ROPE, BELAY_DEVICE, CARABINER, HARNESS,
         HELMET, QUICKDRAW, FERRATA_SET, CRASH_PAD, CHALK_BAG}
+    public enum Brand {PETZL, BLACK_DIAMOND, LA_SPORTIVA, OCUN, SINGING_ROCK,
+        TENDON, EDELRID, MAMMUT, SCARPA, BEAL}
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long equipmentId;
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String brand;
+    private Brand brand;
     @Column(nullable = false, unique = true)
     private Long inventoryNumber;
     @Column(nullable = false)
@@ -41,11 +44,11 @@ public class Equipment {
         this.equipmentId = equipmentId;
     }
 
-    public String getBrand() {
+    public Brand getBrand() {
         return brand;
     }
 
-    public void setBrand(String brand) {
+    public void setBrand(Brand brand) {
         this.brand = brand;
     }
 

@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.Map;
 
 public class EquipmentUpdateDto {
-    private String brand;
+    private Equipment.Brand brand;
     private Long inventoryNumber;
     private LocalDate purchaseDate;
     private LocalDate manufactureDate;
@@ -17,11 +17,11 @@ public class EquipmentUpdateDto {
     public EquipmentUpdateDto() {
     }
 
-    public String getBrand() {
+    public Equipment.Brand getBrand() {
         return brand;
     }
 
-    public void setBrand(String brand) {
+    public void setBrand(Equipment.Brand brand) {
         this.brand = brand;
     }
 

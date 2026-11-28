@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class EquipmentDto {
     private Long equipmentId;
-    private String brand;
+    private Equipment.Brand brand;
     private Long inventoryNumber;
     private LocalDate purchaseDate;
     private LocalDate manufactureDate;
@@ -26,11 +26,11 @@ public class EquipmentDto {
         this.equipmentId = equipmentId;
     }
 
-    public String getBrand() {
+    public Equipment.Brand getBrand() {
         return brand;
     }
 
-    public void setBrand(String brand) {
+    public void setBrand(Equipment.Brand brand) {
         this.brand = brand;
     }
 
