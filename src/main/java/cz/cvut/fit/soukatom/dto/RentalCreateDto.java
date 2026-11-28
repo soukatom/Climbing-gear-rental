@@ -8,18 +8,18 @@ public class RentalCreateDto {
     private LocalDateTime toDateTime;
     private String info;
     private Long userId;
-    private List<Long> equipmentIds;
+    private List<RentalItemRequestDto> items;
 
     public RentalCreateDto() {
     }
 
     public RentalCreateDto(LocalDateTime fromDateTime, LocalDateTime toDateTime,
-                           String info, Long userId, List<Long> equipmentIds) {
+                           String info, Long userId, List<RentalItemRequestDto> items) {
         this.fromDateTime = fromDateTime;
         this.toDateTime = toDateTime;
         this.info = info;
         this.userId = userId;
-        this.equipmentIds = equipmentIds;
+        this.items = items;
     }
 
     public LocalDateTime getFromDateTime() {
@@ -54,11 +54,11 @@ public class RentalCreateDto {
         this.userId = userId;
     }
 
-    public List<Long> getEquipmentIds() {
-        return equipmentIds;
+    public List<RentalItemRequestDto> getItems() {
+        return items;
     }
 
-    public void setEquipmentIds(List<Long> equipmentIds) {
-        this.equipmentIds = equipmentIds;
+    public void setItems(List<RentalItemRequestDto> items) {
+        this.items = items;
     }
 }
