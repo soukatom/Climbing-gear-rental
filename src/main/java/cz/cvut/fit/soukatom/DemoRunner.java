@@ -3,12 +3,14 @@ package cz.cvut.fit.soukatom;
 import cz.cvut.fit.soukatom.entity.User;
 import cz.cvut.fit.soukatom.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
 @Component
+@Profile("!test")
 public class DemoRunner implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
