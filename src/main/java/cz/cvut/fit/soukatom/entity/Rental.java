@@ -3,6 +3,7 @@ package cz.cvut.fit.soukatom.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -25,7 +26,7 @@ public class Rental {
             joinColumns = @JoinColumn(name = "rental_id"),
             inverseJoinColumns = @JoinColumn(name = "equipment_id")
     )
-    private List<Equipment> equipmentList;
+    private List<Equipment> equipmentList = new ArrayList<>();
 
     public Rental() {
 
