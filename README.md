@@ -92,7 +92,7 @@ Při prvním spuštění aplikace (`DemoRunner`) se automaticky naplní databáz
 
 | Zdroj | Endpointy |
 |---|---|
-| **Users** | `GET /api/users`, `GET /api/users/{id}`, `POST /api/users`, `PUT /api/users/{id}`, `PATCH /api/users/{id}/password`, `DELETE /api/users/{id}` |
+| **Users** | `GET /api/users`, `GET /api/users/me`, `GET /api/users/{id}`, `POST /api/users`, `PUT /api/users/{id}`, `PATCH /api/users/{id}/password`, `DELETE /api/users/{id}` |
 | **Equipment** | `GET /api/equipment`, `GET /api/equipment/{id}`, `POST /api/equipment`, `PUT /api/equipment/{id}`, `DELETE /api/equipment/{id}` |
 | **Rentals** | `GET /api/rentals`, `GET /api/rentals/{id}`, `GET /api/rentals/user/{userId}`, `POST /api/rentals`, `PUT /api/rentals/{id}`, `DELETE /api/rentals/{id}` |
 | **Rentals (M:N & akce)** | `POST /api/rentals/{id}/equipment/{equipmentId}`, `DELETE /api/rentals/{id}/equipment/{equipmentId}`, `PATCH /api/rentals/{id}/return` |
