@@ -163,25 +163,25 @@ Testy běží izolovaně nad in-memory **H2** databází (nevyžadují běžíc�
 
 ## Zastavení a odstranění Docker kontejnerů (úklid)
 
-Příkazy jsou totožné pro **Linux, Windows i macOS** (spouštějte v kořenové složce projektu):
+Příkazy jsou totožné pro **Linux, Windows i macOS** (spouštějte v kořenové složce projektu).  
+Všechny příkazy `docker compose down` níže pracují **výhradně s kontejnery a prostředky vytvořenými tímto projektem** (`lezecka_db`, `lezecka_backend`, `lezecka_client`, projektová síť a volume `pgdata`) — **ostatních vašich Docker kontejnerů, volumes ani jiných projektů se nedotknou**.
 
-1. **Zastavení a smazání kontejnerů (data v databázi zůstanou zachována):**
+1. **Zastavení a smazání kontejnerů tohoto projektu (data v databázi zůstanou zachována):**
    ```bash
    docker compose down
    ```
 
-2. **Zastavení kontejnerů + smazání všech dat v databázi (odstraní volume `pgdata`):**
+2. **Zastavení a smazání kontejnerů tohoto projektu + smazání dat v jeho databázi (odstraní pouze volume `pgdata`):**
    ```bash
    docker compose down -v
    ```
 
-3. **Kompletní odstranění všeho (kontejnery, databázová data i lokálně sestavený backend image):**
+3. **Kompletní úklid tohoto projektu (kontejnery, volume `pgdata` i lokálně sestavený backend image):**
    ```bash
    docker compose down -v --rmi local
    ```
 
-4. *(Volitelně)* Smazání i stažených základních obrazů (`postgres:17`, `nginx:alpine`) a nevyužité build cache:
+4. *(Volitelně)* Smazání i stažených základních obrazů použitých tímto projektem (`postgres:17`, `nginx:alpine`) — pokud je používá jiný kontejner, Docker je ponechá:
    ```bash
    docker compose down -v --rmi all
-   docker builder prune
    ```
