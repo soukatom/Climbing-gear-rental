@@ -7,6 +7,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+/**
+ * Spring Security {@link UserDetailsService} implementation loading users by email address.
+ */
 @Service
 public class MyUserDetailsService implements UserDetailsService {
     private final UserRepository userRepository;
@@ -15,6 +18,13 @@ public class MyUserDetailsService implements UserDetailsService {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Loads user authentication details by email.
+     *
+     * @param email email address used as the username
+     * @return {@link UserDetails} wrapping the found user
+     * @throws UsernameNotFoundException if no user with the given email exists
+     */
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return userRepository.findByEmail(email)
