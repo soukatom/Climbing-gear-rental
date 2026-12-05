@@ -5,13 +5,17 @@ import cz.cvut.fit.soukatom.dto.UserDto;
 import cz.cvut.fit.soukatom.dto.UserPasswordDto;
 import cz.cvut.fit.soukatom.dto.UserUpdateDto;
 import cz.cvut.fit.soukatom.dto.mapper.UserMapper;
+import cz.cvut.fit.soukatom.entity.Rental;
 import cz.cvut.fit.soukatom.entity.User;
 import cz.cvut.fit.soukatom.exception.EntityAlreadyExistsException;
 import cz.cvut.fit.soukatom.exception.EntityNotFoundException;
+import cz.cvut.fit.soukatom.exception.IllegalStateException;
+import cz.cvut.fit.soukatom.repository.RentalRepository;
 import cz.cvut.fit.soukatom.repository.UserRepository;
 import cz.cvut.fit.soukatom.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -19,11 +23,13 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final RentalRepository rentalRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserRepository userRepository, RentalRepository rentalRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.rentalRepository = rentalRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
     }
@@ -78,7 +84,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void delete(Long userId) {
-        userRepository.delete(getEntityById(userId));
+        User user = getEntityById(userId);
+        List<Rental> rentals = rentalRepository.findByUser(user);
+
+        boolean hasActiveRental = rentals.stream()
+                .anyMatch(r -> r.getReturnDateTime() == null);
+        if (hasActiveRental) {
+            throw new IllegalStateException("Cannot delete account with active rentals");
+        }
+
+        rentalRepository.deleteAll(rentals);
+        rentalRepository.flush();
+        userRepository.delete(user);
     }
 }

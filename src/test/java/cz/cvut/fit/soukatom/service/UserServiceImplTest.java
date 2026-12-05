@@ -6,6 +6,7 @@ import cz.cvut.fit.soukatom.dto.mapper.UserMapper;
 import cz.cvut.fit.soukatom.entity.User;
 import cz.cvut.fit.soukatom.exception.EntityAlreadyExistsException;
 import cz.cvut.fit.soukatom.exception.EntityNotFoundException;
+import cz.cvut.fit.soukatom.repository.RentalRepository;
 import cz.cvut.fit.soukatom.repository.UserRepository;
 import cz.cvut.fit.soukatom.service.impl.UserServiceImpl;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +30,8 @@ import static org.mockito.Mockito.*;
 public class UserServiceImplTest {
     @Mock
     UserRepository userRepository;
+    @Mock
+    RentalRepository rentalRepository;
     @Mock
     PasswordEncoder passwordEncoder;
     @Spy

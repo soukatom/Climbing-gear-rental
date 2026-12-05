@@ -85,6 +85,7 @@ public class UserController {
     @Operation(summary = "Delete user")
     @ApiResponse(responseCode = "204", description = "User deleted")
     @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
+    @ApiResponse(responseCode = "409", description = "User has active rentals", content = @Content)
     @PreAuthorize("hasRole('ADMIN') or #userId == principal.id")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable(value = "id") Long userId) {
