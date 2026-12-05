@@ -32,8 +32,6 @@ services:
   client:
     image: nginx:alpine
     container_name: lezecka_client
-    depends_on:
-      - backend
     ports:
       - "3000:80"
     volumes:
