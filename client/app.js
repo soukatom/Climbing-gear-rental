@@ -702,19 +702,15 @@ function init() {
         const password = document.getElementById("loginPassword").value;
         setCredentials(email, password);
         try {
-            const users = await api.getUsers();
-            const found = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-            if (!found) {
-                throw new Error("Uživatel nebyl nalezen.");
-            }
-            state.currentUser = found;
-            saveUser(found);
+            const currentUser = await api.getMe();
+            state.currentUser = currentUser;
+            saveUser(currentUser);
             closeModal("loginModal");
             e.target.reset();
             renderAuthArea();
             renderEquipment();
             renderReserveView();
-            showToast(`Vítejte, ${found.firstName}!`);
+            showToast(`Vítejte, ${currentUser.firstName}!`);
         } catch (err) {
             clearCredentials();
             showToast(err.status === 401 ? "Neplatný email nebo heslo." : err.message, true);

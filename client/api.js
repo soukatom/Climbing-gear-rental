@@ -61,6 +61,7 @@ async function request(path, options = {}) {
 
 export const api = {
     // Users
+    getMe: () => request("/users/me"),
     getUsers: () => request("/users"),
     register: (dto) =>
         request("/users", {
