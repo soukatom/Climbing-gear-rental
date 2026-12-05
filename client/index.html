@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vertikála — Půjčovna lezeckého vybavení</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Subtle diagonal mountain silhouette background -->
+    <div class="mountain-bg" aria-hidden="true">
+        <svg viewBox="0 0 1440 520" preserveAspectRatio="none">
+            <polygon points="0,520 0,340 260,175 490,310 780,120 1060,290 1290,155 1440,245 1440,520" fill="#e9edf0"/>
+            <polygon points="0,520 0,410 190,285 430,395 690,210 950,365 1210,235 1440,345 1440,520" fill="#dfe5e9"/>
+            <polygon points="0,520 0,455 320,340 590,445 880,305 1170,420 1440,350 1440,520" fill="#d3dbe0"/>
+        </svg>
+    </div>
+
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 20l7-14 4 8 3-5 4 11H3z"/>
+                </svg>
+                <div>
+                    <span class="brand-name">Vertikála</span>
+                    <span class="brand-sub">Půjčovna lezeckého vybavení</span>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" aria-label="Hlavní navigace">
+                <button class="nav-tab active" data-view="equipment">Katalog vybavení</button>
+                <button class="nav-tab" data-view="reserve">Nová výpůjčka</button>
+                <button class="nav-tab" data-view="rentals">Výpůjčky</button>
+                <button class="nav-tab hidden" id="navUsersTab" data-view="users">Uživatelé</button>
+            </nav>
+
+            <div class="auth-area" id="authArea">
+                <button class="btn btn-outline" id="openLoginBtn">Přihlásit se</button>
+                <button class="btn btn-primary" id="openRegisterBtn">Registrace</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+        <!-- VIEW: EQUIPMENT CATALOG -->
+        <section id="view-equipment" class="view active">
+            <div class="page-header">
+                <div>
+                    <h1>Katalog lezeckého vybavení</h1>
+                    <p class="subtitle">Prohlížejte vybavení podle kategorie a značky.</p>
+                </div>
+                <button class="btn btn-primary hidden" id="openAddEquipmentBtn">+ Přidat vybavení</button>
+            </div>
+
+            <div class="filter-bar card">
+                <div class="form-group">
+                    <label for="filterType">Typ vybavení</label>
+                    <select id="filterType">
+                        <option value="">Všechny typy</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterBrand">Značka</label>
+                    <select id="filterBrand">
+                        <option value="">Všechny značky</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterSearch">Hledat (inv. č., stav)</label>
+                    <input type="text" id="filterSearch" placeholder="např. 1001 nebo výborný...">
+                </div>
+                <button class="btn btn-outline" id="refreshEquipmentBtn">Obnovit</button>
+            </div>
+
+            <div id="equipmentGrid" class="equipment-grid"></div>
+        </section>
+
+        <!-- VIEW: NEW RENTAL -->
+        <section id="view-reserve" class="view">
+            <div class="page-header">
+                <div>
+                    <h1>Nová výpůjčka</h1>
+                    <p class="subtitle">Zvolte termín (12 hodin až 14 dní) a požadované kusy — systém automaticky přiřadí volné vybavení s 1h rezervou.</p>
+                </div>
+            </div>
+
+            <div id="reserveAuthNotice" class="notice-box hidden">
+                Pro vytvoření výpůjčky se prosím nejprve přihlaste.
+            </div>
+
+            <div id="reserveContent" class="reserve-layout">
+                <form id="rentalForm" class="card form-card">
+                    <h2>1. Termín a poznámka</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rentalFrom">Od</label>
+                            <input type="datetime-local" id="rentalFrom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rentalTo">Do</label>
+                            <input type="datetime-local" id="rentalTo" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="rentalInfo">Poznámka k výpůjčce</label>
+                        <input type="text" id="rentalInfo" placeholder="např. Víkendový výjezd do Ádru">
+                    </div>
+
+                    <hr class="divider">
+
+                    <h2>2. Přidat položky do výpůjčky</h2>
+                    <div class="item-picker">
+                        <div class="form-group">
+                            <label for="itemType">Typ</label>
+                            <select id="itemType"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemBrand">Značka</label>
+                            <select id="itemBrand"></select>
+                        </div>
+                        <div class="form-group qty-group">
+                            <label for="itemQty">Počet</label>
+                            <input type="number" id="itemQty" min="1" max="20" value="1">
+                        </div>
+                        <button type="button" class="btn btn-outline" id="addItemBtn">+ Přidat</button>
+                    </div>
+
+                    <div id="cartItems" class="cart-list"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">Vytvořit výpůjčku</button>
+                    </div>
+                </form>
+
+                <aside class="card summary-card">
+                    <h2>Jak funguje přiřazení</h2>
+                    <ul class="info-list">
+                        <li>Délka výpůjčky musí být <strong>12 hodin až 14 dní</strong>.</li>
+                        <li>Systém drží <strong>1 hodinu rezervu</strong> před a po výpůjčce na kontrolu materiálu.</li>
+                        <li>Preferují se kusy, které aktuálně leží na skladě, případně ty s nejdřívějším návratem.</li>
+                        <li>Po potvrzení uvidíte přesná přidělená <strong>inventární čísla</strong>.</li>
+                    </ul>
+                    <div id="createdRentalResult" class="created-result hidden"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- VIEW: RENTALS LIST -->
+        <section id="view-rentals" class="view">
+            <div class="page-header">
+                <div>
+                    <h1>Správa výpůjček</h1>
+                    <p class="subtitle">Přehled aktivních a vrácených výpůjček, úprava přiřazeného vybavení a vracení.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="segmented hidden" id="rentalScopeToggle">
+                        <button class="seg-btn active" data-scope="mine">Moje výpůjčky</button>
+                        <button class="seg-btn" data-scope="all">Všechny výpůjčky</button>
+                    </div>
+                    <button class="btn btn-outline" id="refreshRentalsBtn">Obnovit</button>
+                </div>
+            </div>
+
+            <div id="rentalsAuthNotice" class="notice-box hidden">
+                Pro zobrazení výpůjček se prosím přihlaste.
+            </div>
+
+            <div id="rentalsList" class="rentals-list"></div>
+        </section>
+
+        <!-- VIEW: USERS (ADMIN & EMPLOYEE ONLY) -->
+        <section id="view-users" class="view">
+            <div class="page-header">
+                <div>
+                    <h1>Uživatelé</h1>
+                    <p class="subtitle">Přehled registrovaných uživatelů (přístup pro administrátory a zaměstnance).</p>
+                </div>
+                <button class="btn btn-outline" id="refreshUsersBtn">Obnovit</button>
+            </div>
+
+            <div id="usersAuthNotice" class="notice-box hidden">
+                Tato sekce je dostupná pouze pro administrátory a zaměstnance.
+            </div>
+
+            <div id="usersTableWrap" class="card table-wrap hidden">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Jméno</th>
+                            <th>Email</th>
+                            <th>Telefon</th>
+                            <th>Role</th>
+                            <th>Akce</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: LOGIN -->
+    <div class="modal-backdrop hidden" id="loginModal">
+        <div class="modal card">
+            <div class="modal-header">
+                <h2>Přihlášení</h2>
+                <button class="icon-btn" data-close-modal="loginModal" aria-label="Zavřít">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="admin@pujcovna.cz">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Heslo</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+                <p class="hint">Výchozí admin účet: <code>admin@pujcovna.cz</code> / <code>admin123</code></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-close-modal="loginModal">Zrušit</button>
+                    <button type="submit" class="btn btn-primary">Přihlásit se</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTER -->
+    <div class="modal-backdrop hidden" id="registerModal">
+        <div class="modal card">
+            <div class="modal-header">
+                <h2>Registrace nového účtu</h2>
+                <button class="icon-btn" data-close-modal="registerModal" aria-label="Zavřít">&times;</button>
+            </div>
+            <form id="registerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regFirstName">Jméno</label>
+                        <input type="text" id="regFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regLastName">Příjmení</label>
+                        <input type="text" id="regLastName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regBirthDate">Datum narození</label>
+                        <input type="date" id="regBirthDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPhone">Telefon</label>
+                        <input type="text" id="regPhone" required placeholder="+420777123456">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Heslo</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-close-modal="registerModal">Zrušit</button>
+                    <button type="submit" class="btn btn-primary">Zaregistrovat se</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE / EDIT EQUIPMENT -->
+    <div class="modal-backdrop hidden" id="equipmentModal">
+        <div class="modal modal-wide card">
+            <div class="modal-header">
+                <h2 id="equipmentModalTitle">Přidat vybavení</h2>
+                <button class="icon-btn" data-close-modal="equipmentModal" aria-label="Zavřít">&times;</button>
+            </div>
+            <form id="equipmentForm">
+                <input type="hidden" id="eqId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eqType">Typ</label>
+                        <select id="eqType" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqBrand">Značka</label>
+                        <select id="eqBrand" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eqInventoryNumber">Inventární číslo</label>
+                        <input type="number" id="eqInventoryNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqCondition">Stav</label>
+                        <input type="text" id="eqCondition" placeholder="např. Výborný">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eqManufactureDate">Datum výroby</label>
+                        <input type="date" id="eqManufactureDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqPurchaseDate">Datum nákupu</label>
+                        <input type="date" id="eqPurchaseDate" required>
+                    </div>
+                </div>
+
+                <div class="params-section">
+                    <div class="params-header">
+                        <label>Parametry vybavení</label>
+                        <button type="button" class="btn btn-outline btn-sm" id="addParamRowBtn">+ Přidat atribut</button>
+                    </div>
+                    <div id="paramRows" class="param-rows"></div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-close-modal="equipmentModal">Zrušit</button>
+                    <button type="submit" class="btn btn-primary">Uložit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
