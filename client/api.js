@@ -7,10 +7,23 @@ export function setCredentials(email, password) {
     sessionStorage.setItem("craggear_auth", authHeader);
 }
 
+export function getStoredCredentials() {
+    if (!authHeader || !authHeader.startsWith("Basic ")) return null;
+    try {
+        const decoded = atob(authHeader.slice(6));
+        const idx = decoded.indexOf(":");
+        if (idx === -1) return null;
+        return { email: decoded.slice(0, idx), password: decoded.slice(idx + 1) };
+    } catch {
+        return null;
+    }
+}
+
 export function clearCredentials() {
     authHeader = null;
     sessionStorage.removeItem("craggear_auth");
     sessionStorage.removeItem("craggear_user");
+    sessionStorage.removeItem("craggear_rental_scope");
 }
 
 export function getSavedUser() {
@@ -67,6 +80,16 @@ export const api = {
         request("/users", {
             method: "POST",
             skipAuth: true,
+            body: JSON.stringify(dto),
+        }),
+    updateUser: (id, dto) =>
+        request(`/users/${id}`, {
+            method: "PUT",
+            body: JSON.stringify(dto),
+        }),
+    updateUserPassword: (id, dto) =>
+        request(`/users/${id}/password`, {
+            method: "PATCH",
             body: JSON.stringify(dto),
         }),
     deleteUser: (id) => request(`/users/${id}`, { method: "DELETE" }),

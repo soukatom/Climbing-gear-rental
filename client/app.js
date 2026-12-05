@@ -1,4 +1,11 @@
-import { api, setCredentials, clearCredentials, getSavedUser, saveUser } from "./api.js";
+import {
+    api,
+    setCredentials,
+    getStoredCredentials,
+    clearCredentials,
+    getSavedUser,
+    saveUser,
+} from "./api.js";
 
 const EQUIPMENT_TYPES = {
     SHOES: "Lezečky",
@@ -47,22 +54,38 @@ const DEFAULT_PARAMS_BY_TYPE = {
     CRASH_PAD: ["velikost", "hmotnost (g)"],
 };
 
+const VALID_VIEWS = ["equipment", "reserve", "rentals", "users", "account"];
+
 const state = {
     currentUser: getSavedUser(),
+    currentView: "equipment",
     equipment: [],
     rentals: [],
-    rentalScope: "mine",
+    users: [],
+    rentalScope: sessionStorage.getItem("craggear_rental_scope") === "all" ? "all" : "mine",
     cart: [],
 };
 
 // --- Role & UI Helpers ---
 
+function isLoggedIn() {
+    return Boolean(state.currentUser);
+}
+
+function isAdmin() {
+    return Boolean(state.currentUser && state.currentUser.role === "ROLE_ADMIN");
+}
+
 function isStaff() {
-    return (
+    return Boolean(
         state.currentUser &&
-        (state.currentUser.role === "ROLE_ADMIN" ||
-            state.currentUser.role === "ROLE_EMPLOYEE")
+            (state.currentUser.role === "ROLE_ADMIN" ||
+                state.currentUser.role === "ROLE_EMPLOYEE")
     );
+}
+
+function formatRoleLabel(role) {
+    return role ? role.replace("ROLE_", "") : "";
 }
 
 function showToast(message, isError = false) {
@@ -194,47 +217,90 @@ function fillDefaultParamRowsForType(type) {
 
 // --- Navigation & Auth UI ---
 
-function switchView(viewName) {
-    if (viewName === "users" && !isStaff()) {
-        viewName = "equipment";
+function resolveAllowedView(viewName) {
+    if (!VALID_VIEWS.includes(viewName)) return "equipment";
+    if (viewName === "users" && !isStaff()) return "equipment";
+    if ((viewName === "reserve" || viewName === "rentals" || viewName === "account") && !isLoggedIn()) {
+        return "equipment";
     }
+    return viewName;
+}
+
+function switchView(viewName, { pushHash = true } = {}) {
+    const targetView = resolveAllowedView(viewName);
+    state.currentView = targetView;
+    sessionStorage.setItem("craggear_view", targetView);
+
+    const targetHash = `#${targetView}`;
+    if (window.location.hash !== targetHash) {
+        if (pushHash) {
+            window.location.hash = targetHash;
+        } else {
+            history.replaceState(null, "", targetHash);
+        }
+    }
+
     document.querySelectorAll(".nav-tab").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.view === viewName);
+        btn.classList.toggle("active", btn.dataset.view === targetView);
     });
     document.querySelectorAll(".view").forEach((sec) => {
-        sec.classList.toggle("active", sec.id === `view-${viewName}`);
+        sec.classList.toggle("active", sec.id === `view-${targetView}`);
     });
 
-    if (viewName === "equipment") loadEquipment();
-    if (viewName === "reserve") renderReserveView();
-    if (viewName === "rentals") loadRentals();
-    if (viewName === "users") loadUsers();
+    if (targetView === "equipment") loadEquipment();
+    if (targetView === "reserve") renderReserveView();
+    if (targetView === "rentals") loadRentals();
+    if (targetView === "users") loadUsers();
+    if (targetView === "account") renderAccountView();
+}
+
+function syncRentalScopeButtons() {
+    document.querySelectorAll("#rentalScopeToggle .seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.scope === state.rentalScope);
+    });
 }
 
 function renderAuthArea() {
     const authArea = document.getElementById("authArea");
     const addEqBtn = document.getElementById("openAddEquipmentBtn");
+    const reserveTab = document.getElementById("navReserveTab");
+    const rentalsTab = document.getElementById("navRentalsTab");
     const usersTab = document.getElementById("navUsersTab");
+    const accountTab = document.getElementById("navAccountTab");
     const scopeToggle = document.getElementById("rentalScopeToggle");
+    const rentalsSubtitle = document.getElementById("rentalsSubtitle");
+    const loggedIn = isLoggedIn();
     const staff = isStaff();
 
+    reserveTab.classList.toggle("hidden", !loggedIn);
+    rentalsTab.classList.toggle("hidden", !loggedIn);
+    accountTab.classList.toggle("hidden", !loggedIn);
     usersTab.classList.toggle("hidden", !staff);
     addEqBtn.classList.toggle("hidden", !staff);
     scopeToggle.classList.toggle("hidden", !staff);
+
+    if (rentalsSubtitle) {
+        rentalsSubtitle.textContent = staff
+            ? "Přehled aktivních a vrácených výpůjček, úprava přiřazeného vybavení a vracení."
+            : "Přehled vašich aktivních a vrácených výpůjček.";
+    }
+
     if (!staff) {
         state.rentalScope = "mine";
     }
+    syncRentalScopeButtons();
 
     if (state.currentUser) {
-        const roleLabel = state.currentUser.role?.replace("ROLE_", "") || "";
+        const roleLabel = formatRoleLabel(state.currentUser.role);
         authArea.innerHTML = `
-            <div class="user-pill">
+            <button type="button" class="user-pill user-pill-btn" id="openAccountBtn" title="Můj účet">
                 <span>${state.currentUser.firstName} ${state.currentUser.lastName}</span>
                 <span class="badge badge-accent">${roleLabel}</span>
-            </div>
+            </button>
             <button class="btn btn-outline btn-sm" id="logoutBtn">Odhlásit</button>
         `;
-        document.getElementById("logoutBtn").addEventListener("click", logout);
+        document.getElementById("openAccountBtn").addEventListener("click", () => switchView("account"));
+        document.getElementById("logoutBtn").addEventListener("click", () => logout());
     } else {
         authArea.innerHTML = `
             <button class="btn btn-outline" id="openLoginBtn">Přihlásit se</button>
@@ -245,14 +311,13 @@ function renderAuthArea() {
     }
 }
 
-function logout() {
+function logout(message = "Byli jste odhlášeni.") {
     clearCredentials();
     state.currentUser = null;
+    state.rentalScope = "mine";
     state.cart = [];
     renderAuthArea();
-    renderEquipment();
-    renderReserveView();
-    showToast("Byli jste odhlášeni.");
+    showToast(message);
     switchView("equipment");
 }
 
@@ -423,7 +488,7 @@ async function loadRentals() {
     notice.classList.add("hidden");
 
     try {
-        if (state.equipment.length === 0) {
+        if (isStaff() && state.equipment.length === 0) {
             state.equipment = await api.getEquipment();
         }
         const scope = isStaff() ? state.rentalScope : "mine";
@@ -439,6 +504,8 @@ async function loadRentals() {
 
 function renderRentals() {
     const listEl = document.getElementById("rentalsList");
+    const staff = isStaff();
+
     if (state.rentals.length === 0) {
         listEl.innerHTML = `<div class="empty-state">Žádné výpůjčky k zobrazení.</div>`;
         return;
@@ -448,13 +515,15 @@ function renderRentals() {
         .map((r) => {
             const isClosed = Boolean(r.returnDateTime);
             const assignedIds = new Set((r.equipmentList || []).map((e) => e.equipmentId));
-            const addOptions = state.equipment
-                .filter((e) => !assignedIds.has(e.equipmentId))
-                .map(
-                    (e) =>
-                        `<option value="${e.equipmentId}">#${e.inventoryNumber} ${BRANDS[e.brand] || e.brand} (${EQUIPMENT_TYPES[e.type] || e.type})</option>`
-                )
-                .join("");
+            const addOptions = staff
+                ? state.equipment
+                      .filter((e) => !assignedIds.has(e.equipmentId))
+                      .map(
+                          (e) =>
+                              `<option value="${e.equipmentId}">#${e.inventoryNumber} ${BRANDS[e.brand] || e.brand} (${EQUIPMENT_TYPES[e.type] || e.type})</option>`
+                      )
+                      .join("")
+                : "";
 
             const chips = (r.equipmentList || [])
                 .map(
@@ -462,7 +531,7 @@ function renderRentals() {
                     <span class="eq-chip">
                         #${e.inventoryNumber} ${BRANDS[e.brand] || e.brand} (${EQUIPMENT_TYPES[e.type] || e.type})
                         ${
-                            !isClosed
+                            !isClosed && staff
                                 ? `<button class="chip-remove" title="Odebrat z výpůjčky" data-remove-eq-rental="${r.rentalId}" data-eq-id="${e.equipmentId}">&times;</button>`
                                 : ""
                         }
@@ -470,6 +539,17 @@ function renderRentals() {
                 `
                 )
                 .join("");
+
+            const staffActions = staff
+                ? `<div class="header-actions">
+                       ${
+                           !isClosed
+                               ? `<button class="btn btn-primary btn-sm" data-return-rental="${r.rentalId}">Označit jako vrácené</button>`
+                               : ""
+                       }
+                       <button class="btn btn-danger btn-sm" data-delete-rental="${r.rentalId}">Smazat</button>
+                   </div>`
+                : "";
 
             return `
                 <article class="card rental-card">
@@ -484,18 +564,11 @@ function renderRentals() {
                             <div class="rental-dates">
                                 ${formatDateTime(r.fromDateTime)} &rarr; ${formatDateTime(r.toDateTime)}
                                 ${isClosed ? ` &middot; Vráceno: ${formatDateTime(r.returnDateTime)}` : ""}
-                                &middot; Uživatel ID: ${r.userId}
+                                ${staff ? ` &middot; Uživatel ID: ${r.userId}` : ""}
                             </div>
                             ${r.info ? `<p class="hint">Poznámka: ${r.info}</p>` : ""}
                         </div>
-                        <div class="header-actions">
-                            ${
-                                !isClosed
-                                    ? `<button class="btn btn-primary btn-sm" data-return-rental="${r.rentalId}">Označit jako vrácené</button>`
-                                    : ""
-                            }
-                            <button class="btn btn-danger btn-sm" data-delete-rental="${r.rentalId}">Smazat</button>
-                        </div>
+                        ${staffActions}
                     </div>
 
                     <div class="rental-equipment-list">
@@ -503,7 +576,7 @@ function renderRentals() {
                     </div>
 
                     ${
-                        !isClosed && addOptions
+                        !isClosed && staff && addOptions
                             ? `<div class="rental-footer">
                                    <div class="add-eq-inline">
                                        <select id="addEqSelect-${r.rentalId}">${addOptions}</select>
@@ -589,22 +662,24 @@ async function loadUsers() {
 
     try {
         const users = await api.getUsers();
+        state.users = users;
         tbody.innerHTML = users
             .map((u) => {
-                const canDelete =
-                    state.currentUser.role === "ROLE_ADMIN" ||
-                    state.currentUser.userId === u.userId;
+                const canManage = isAdmin() || state.currentUser.userId === u.userId;
                 return `
                     <tr>
                         <td>${u.userId}</td>
                         <td><strong>${u.firstName} ${u.lastName}</strong></td>
                         <td>${u.email}</td>
                         <td>${u.phone}</td>
-                        <td><span class="badge ${u.role === "ROLE_ADMIN" ? "badge-accent" : "badge-gray"}">${u.role?.replace("ROLE_", "")}</span></td>
+                        <td><span class="badge ${u.role === "ROLE_ADMIN" ? "badge-accent" : "badge-gray"}">${formatRoleLabel(u.role)}</span></td>
                         <td>
                             ${
-                                canDelete
-                                    ? `<button class="btn btn-danger btn-sm" data-delete-user="${u.userId}">Smazat</button>`
+                                canManage
+                                    ? `<div class="table-actions">
+                                           <button class="btn btn-outline btn-sm" data-edit-user="${u.userId}">Upravit</button>
+                                           <button class="btn btn-danger btn-sm" data-delete-user="${u.userId}">Smazat</button>
+                                       </div>`
                                     : "—"
                             }
                         </td>
@@ -613,16 +688,23 @@ async function loadUsers() {
             })
             .join("");
 
+        tbody.querySelectorAll("[data-edit-user]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const target = state.users.find((u) => u.userId === Number(btn.dataset.editUser));
+                if (target) openEditUserModal(target);
+            });
+        });
+
         tbody.querySelectorAll("[data-delete-user]").forEach((btn) => {
             btn.addEventListener("click", async () => {
                 const id = Number(btn.dataset.deleteUser);
                 if (!confirm("Opravdu chcete smazat tento uživatelský účet?")) return;
                 try {
                     await api.deleteUser(id);
-                    showToast("Uživatel byl smazán.");
                     if (id === state.currentUser.userId) {
-                        logout();
+                        logout("Váš účet byl smazán.");
                     } else {
+                        showToast("Uživatel byl smazán.");
                         loadUsers();
                     }
                 } catch (err) {
@@ -632,6 +714,58 @@ async function loadUsers() {
         });
     } catch (err) {
         showToast(err.message, true);
+    }
+}
+
+// --- Account View & User Edit Modal ---
+
+function renderAccountView() {
+    const notice = document.getElementById("accountAuthNotice");
+    const content = document.getElementById("accountContent");
+    const roleBadge = document.getElementById("accountRoleBadge");
+
+    if (!state.currentUser) {
+        notice.classList.remove("hidden");
+        content.classList.add("hidden");
+        roleBadge.textContent = "";
+        return;
+    }
+
+    notice.classList.add("hidden");
+    content.classList.remove("hidden");
+    roleBadge.textContent = formatRoleLabel(state.currentUser.role);
+
+    document.getElementById("accFirstName").value = state.currentUser.firstName || "";
+    document.getElementById("accLastName").value = state.currentUser.lastName || "";
+    document.getElementById("accBirthDate").value = state.currentUser.birthDate || "";
+    document.getElementById("accPhone").value = state.currentUser.phone || "";
+    document.getElementById("accEmail").value = state.currentUser.email || "";
+    document.getElementById("accountPasswordForm").reset();
+}
+
+function openEditUserModal(user) {
+    document.getElementById("editUserModalTitle").textContent = `Upravit uživatele: ${user.firstName} ${user.lastName}`;
+    document.getElementById("editUserId").value = user.userId;
+    document.getElementById("editUserFirstName").value = user.firstName || "";
+    document.getElementById("editUserLastName").value = user.lastName || "";
+    document.getElementById("editUserBirthDate").value = user.birthDate || "";
+    document.getElementById("editUserPhone").value = user.phone || "";
+    document.getElementById("editUserEmail").value = user.email || "";
+    document.getElementById("editUserPasswordForm").reset();
+    openModal("editUserModal");
+}
+
+function syncOwnCredentialsEmail(newEmail) {
+    const creds = getStoredCredentials();
+    if (creds && creds.email !== newEmail) {
+        setCredentials(newEmail, creds.password);
+    }
+}
+
+function syncOwnCredentialsPassword(newPassword) {
+    const creds = getStoredCredentials();
+    if (creds) {
+        setCredentials(creds.email, newPassword);
     }
 }
 
@@ -685,11 +819,19 @@ function init() {
     // Scope toggle
     document.querySelectorAll("#rentalScopeToggle .seg-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-            document.querySelectorAll("#rentalScopeToggle .seg-btn").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
             state.rentalScope = btn.dataset.scope;
+            sessionStorage.setItem("craggear_rental_scope", state.rentalScope);
+            syncRentalScopeButtons();
             loadRentals();
         });
+    });
+
+    // Hash navigation (Back / Forward)
+    window.addEventListener("hashchange", () => {
+        const hashView = window.location.hash.replace(/^#/, "");
+        if (hashView && hashView !== state.currentView) {
+            switchView(hashView, { pushHash: false });
+        }
     });
 
     // Open add equipment
@@ -708,8 +850,7 @@ function init() {
             closeModal("loginModal");
             e.target.reset();
             renderAuthArea();
-            renderEquipment();
-            renderReserveView();
+            switchView(state.currentView, { pushHash: false });
             showToast(`Vítejte, ${currentUser.firstName}!`);
         } catch (err) {
             clearCredentials();
@@ -823,8 +964,137 @@ function init() {
         }
     });
 
+    // My Account: update profile
+    document.getElementById("accountProfileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.currentUser) return;
+        const dto = {
+            firstName: document.getElementById("accFirstName").value.trim(),
+            lastName: document.getElementById("accLastName").value.trim(),
+            birthDate: document.getElementById("accBirthDate").value,
+            phone: document.getElementById("accPhone").value.trim(),
+            email: document.getElementById("accEmail").value.trim(),
+        };
+        try {
+            const updated = await api.updateUser(state.currentUser.userId, dto);
+            syncOwnCredentialsEmail(updated.email);
+            state.currentUser = updated;
+            saveUser(updated);
+            renderAuthArea();
+            renderAccountView();
+            showToast("Údaje účtu byly aktualizovány.");
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    // My Account: change password
+    document.getElementById("accountPasswordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.currentUser) return;
+        const newPassword = document.getElementById("accNewPassword").value;
+        const confirmPassword = document.getElementById("accConfirmPassword").value;
+        if (newPassword !== confirmPassword) {
+            showToast("Zadaná hesla se neshodují.", true);
+            return;
+        }
+        try {
+            await api.updateUserPassword(state.currentUser.userId, { password: newPassword });
+            syncOwnCredentialsPassword(newPassword);
+            e.target.reset();
+            showToast("Heslo bylo úspěšně změněno.");
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    // My Account: delete own account
+    document.getElementById("deleteOwnAccountBtn").addEventListener("click", async () => {
+        if (!state.currentUser) return;
+        if (!confirm("Opravdu chcete trvale smazat svůj účet? Tuto akci nelze vrátit zpět.")) return;
+        try {
+            await api.deleteUser(state.currentUser.userId);
+            logout("Váš účet byl smazán.");
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    // Admin / Self modal: update user profile
+    document.getElementById("editUserForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = Number(document.getElementById("editUserId").value);
+        const dto = {
+            firstName: document.getElementById("editUserFirstName").value.trim(),
+            lastName: document.getElementById("editUserLastName").value.trim(),
+            birthDate: document.getElementById("editUserBirthDate").value,
+            phone: document.getElementById("editUserPhone").value.trim(),
+            email: document.getElementById("editUserEmail").value.trim(),
+        };
+        try {
+            const updated = await api.updateUser(id, dto);
+            if (state.currentUser && id === state.currentUser.userId) {
+                syncOwnCredentialsEmail(updated.email);
+                state.currentUser = updated;
+                saveUser(updated);
+                renderAuthArea();
+            }
+            closeModal("editUserModal");
+            showToast("Údaje uživatele byly aktualizovány.");
+            loadUsers();
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    // Admin / Self modal: update user password
+    document.getElementById("editUserPasswordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = Number(document.getElementById("editUserId").value);
+        const newPassword = document.getElementById("editUserNewPassword").value;
+        const confirmPassword = document.getElementById("editUserConfirmPassword").value;
+        if (newPassword !== confirmPassword) {
+            showToast("Zadaná hesla se neshodují.", true);
+            return;
+        }
+        try {
+            await api.updateUserPassword(id, { password: newPassword });
+            if (state.currentUser && id === state.currentUser.userId) {
+                syncOwnCredentialsPassword(newPassword);
+            }
+            e.target.reset();
+            closeModal("editUserModal");
+            showToast("Heslo uživatele bylo změněno.");
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    // Restore active view immediately (no flash back to catalog), then verify session in background
     renderAuthArea();
-    loadEquipment();
+    const initialView =
+        window.location.hash.replace(/^#/, "") ||
+        sessionStorage.getItem("craggear_view") ||
+        "equipment";
+    switchView(initialView, { pushHash: false });
+
+    if (state.currentUser && getStoredCredentials()) {
+        api.getMe()
+            .then((fresh) => {
+                const changed = JSON.stringify(fresh) !== JSON.stringify(state.currentUser);
+                state.currentUser = fresh;
+                saveUser(fresh);
+                if (changed) {
+                    renderAuthArea();
+                    if (state.currentView === "account") renderAccountView();
+                }
+            })
+            .catch((err) => {
+                if (err.status === 401) {
+                    logout("Přihlášení vypršelo, přihlaste se prosím znovu.");
+                }
+            });
+    }
 }
 
 init();

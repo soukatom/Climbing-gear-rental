@@ -30,9 +30,10 @@
 
             <nav class="nav-tabs" aria-label="Hlavní navigace">
                 <button class="nav-tab active" data-view="equipment">Katalog vybavení</button>
-                <button class="nav-tab" data-view="reserve">Nová výpůjčka</button>
-                <button class="nav-tab" data-view="rentals">Výpůjčky</button>
+                <button class="nav-tab hidden" id="navReserveTab" data-view="reserve">Nová výpůjčka</button>
+                <button class="nav-tab hidden" id="navRentalsTab" data-view="rentals">Výpůjčky</button>
                 <button class="nav-tab hidden" id="navUsersTab" data-view="users">Uživatelé</button>
+                <button class="nav-tab hidden" id="navAccountTab" data-view="account">Můj účet</button>
             </nav>
 
             <div class="auth-area" id="authArea">
@@ -153,7 +154,7 @@
             <div class="page-header">
                 <div>
                     <h1>Správa výpůjček</h1>
-                    <p class="subtitle">Přehled aktivních a vrácených výpůjček, úprava přiřazeného vybavení a vracení.</p>
+                    <p class="subtitle" id="rentalsSubtitle">Přehled aktivních a vrácených výpůjček.</p>
                 </div>
                 <div class="header-actions">
                     <div class="segmented hidden" id="rentalScopeToggle">
@@ -199,6 +200,80 @@
                     </thead>
                     <tbody id="usersTableBody"></tbody>
                 </table>
+            </div>
+        </section>
+
+        <!-- VIEW: MY ACCOUNT -->
+        <section id="view-account" class="view">
+            <div class="page-header">
+                <div>
+                    <h1>Můj účet</h1>
+                    <p class="subtitle">Úprava osobních údajů, emailu a změna hesla.</p>
+                </div>
+                <span class="badge badge-accent" id="accountRoleBadge"></span>
+            </div>
+
+            <div id="accountAuthNotice" class="notice-box hidden">
+                Pro úpravu účtu se prosím nejprve přihlaste.
+            </div>
+
+            <div id="accountContent" class="account-layout hidden">
+                <form id="accountProfileForm" class="card form-card">
+                    <h2>Osobní údaje</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="accFirstName">Jméno</label>
+                            <input type="text" id="accFirstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="accLastName">Příjmení</label>
+                            <input type="text" id="accLastName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="accBirthDate">Datum narození</label>
+                            <input type="date" id="accBirthDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="accPhone">Telefon</label>
+                            <input type="text" id="accPhone" required placeholder="+420777123456">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="accEmail">Email</label>
+                        <input type="email" id="accEmail" required>
+                        <span class="hint">Email zároveň slouží jako přihlašovací jméno — po změně zůstanete přihlášeni.</span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Uložit změny</button>
+                    </div>
+                </form>
+
+                <div class="card form-card">
+                    <form id="accountPasswordForm">
+                        <h2>Změna hesla</h2>
+                        <div class="form-group">
+                            <label for="accNewPassword">Nové heslo</label>
+                            <input type="password" id="accNewPassword" required minlength="4" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label for="accConfirmPassword">Potvrzení nového hesla</label>
+                            <input type="password" id="accConfirmPassword" required minlength="4" placeholder="••••••••">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Změnit heslo</button>
+                        </div>
+                    </form>
+
+                    <hr class="divider">
+
+                    <div class="danger-zone">
+                        <h2>Zrušení účtu</h2>
+                        <p class="hint">Trvale odstraní váš uživatelský účet. Tuto akci nelze vrátit zpět.</p>
+                        <button type="button" class="btn btn-danger btn-sm" id="deleteOwnAccountBtn">Smazat můj účet</button>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -323,6 +398,66 @@
                 <div class="modal-actions">
                     <button type="button" class="btn btn-outline" data-close-modal="equipmentModal">Zrušit</button>
                     <button type="submit" class="btn btn-primary">Uložit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT USER (ADMIN / SELF) -->
+    <div class="modal-backdrop hidden" id="editUserModal">
+        <div class="modal modal-wide card">
+            <div class="modal-header">
+                <h2 id="editUserModalTitle">Upravit uživatele</h2>
+                <button class="icon-btn" data-close-modal="editUserModal" aria-label="Zavřít">&times;</button>
+            </div>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editUserFirstName">Jméno</label>
+                        <input type="text" id="editUserFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserLastName">Příjmení</label>
+                        <input type="text" id="editUserLastName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editUserBirthDate">Datum narození</label>
+                        <input type="date" id="editUserBirthDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserPhone">Telefon</label>
+                        <input type="text" id="editUserPhone" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editUserEmail">Email</label>
+                    <input type="email" id="editUserEmail" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Uložit údaje</button>
+                </div>
+            </form>
+
+            <hr class="divider">
+
+            <form id="editUserPasswordForm">
+                <h3 class="modal-subtitle">Změnit heslo</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editUserNewPassword">Nové heslo</label>
+                        <input type="password" id="editUserNewPassword" required minlength="4" placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserConfirmPassword">Potvrzení hesla</label>
+                        <input type="password" id="editUserConfirmPassword" required minlength="4" placeholder="••••••••">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-close-modal="editUserModal">Zavřít</button>
+                    <button type="submit" class="btn btn-primary">Změnit heslo</button>
                 </div>
             </form>
         </div>
