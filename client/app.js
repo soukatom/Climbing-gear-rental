@@ -243,6 +243,10 @@ function switchView(viewName, { pushHash = true } = {}) {
     document.querySelectorAll(".nav-tab").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.view === targetView);
     });
+    const accountBtn = document.getElementById("openAccountBtn");
+    if (accountBtn) {
+        accountBtn.classList.toggle("active", targetView === "account");
+    }
     document.querySelectorAll(".view").forEach((sec) => {
         sec.classList.toggle("active", sec.id === `view-${targetView}`);
     });
@@ -266,7 +270,6 @@ function renderAuthArea() {
     const reserveTab = document.getElementById("navReserveTab");
     const rentalsTab = document.getElementById("navRentalsTab");
     const usersTab = document.getElementById("navUsersTab");
-    const accountTab = document.getElementById("navAccountTab");
     const scopeToggle = document.getElementById("rentalScopeToggle");
     const rentalsSubtitle = document.getElementById("rentalsSubtitle");
     const loggedIn = isLoggedIn();
@@ -274,7 +277,6 @@ function renderAuthArea() {
 
     reserveTab.classList.toggle("hidden", !loggedIn);
     rentalsTab.classList.toggle("hidden", !loggedIn);
-    accountTab.classList.toggle("hidden", !loggedIn);
     usersTab.classList.toggle("hidden", !staff);
     addEqBtn.classList.toggle("hidden", !staff);
     scopeToggle.classList.toggle("hidden", !staff);
@@ -292,8 +294,9 @@ function renderAuthArea() {
 
     if (state.currentUser) {
         const roleLabel = formatRoleLabel(state.currentUser.role);
+        const isAccountActive = state.currentView === "account" ? " active" : "";
         authArea.innerHTML = `
-            <button type="button" class="user-pill user-pill-btn" id="openAccountBtn" title="Můj účet">
+            <button type="button" class="user-pill user-pill-btn${isAccountActive}" id="openAccountBtn" title="Můj účet">
                 <span>${state.currentUser.firstName} ${state.currentUser.lastName}</span>
                 <span class="badge badge-accent">${roleLabel}</span>
             </button>

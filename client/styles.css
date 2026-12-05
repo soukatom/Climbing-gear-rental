@@ -193,6 +193,12 @@ body {
     border-color: var(--accent);
 }
 
+.user-pill-btn.active {
+    background: rgba(242, 194, 0, 0.16);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
 .topbar .badge-accent {
     background: rgba(242, 194, 0, 0.18);
     color: var(--accent);
