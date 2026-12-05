@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,6 +43,7 @@ public class EquipmentController {
     @ApiResponse(responseCode = "201", description = "Equipment created")
     @ApiResponse(responseCode = "400", description = "Invalid data", content = @Content)
     @ApiResponse(responseCode = "409", description = "Equipment with this inventory number already exists", content = @Content)
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @PostMapping
     public ResponseEntity<EquipmentDto> create(@RequestBody EquipmentCreateDto equipmentCreateDto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(equipmentService.create(equipmentCreateDto));
@@ -52,6 +54,7 @@ public class EquipmentController {
     @ApiResponse(responseCode = "400", description = "Invalid data", content = @Content)
     @ApiResponse(responseCode = "404", description = "Equipment not found", content = @Content)
     @ApiResponse(responseCode = "409", description = "Equipment with this inventory number already exists", content = @Content)
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @PutMapping("/{id}")
     public ResponseEntity<EquipmentDto> update(@PathVariable(value = "id") Long id, @RequestBody EquipmentUpdateDto equipmentUpdateDto) {
         return ResponseEntity.ok(equipmentService.update(id, equipmentUpdateDto));
@@ -60,6 +63,7 @@ public class EquipmentController {
     @Operation(summary = "Delete equipment")
     @ApiResponse(responseCode = "204", description = "Equipment deleted")
     @ApiResponse(responseCode = "404", description = "Equipment not found", content = @Content)
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable(value = "id") Long id) {
         equipmentService.delete(id);
