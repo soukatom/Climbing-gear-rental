@@ -309,7 +309,10 @@ function renderAuthArea() {
             <button class="btn btn-outline" id="openLoginBtn">Přihlásit se</button>
             <button class="btn btn-primary" id="openRegisterBtn">Registrace</button>
         `;
-        document.getElementById("openLoginBtn").addEventListener("click", () => openModal("loginModal"));
+        document.getElementById("openLoginBtn").addEventListener("click", () => {
+            document.getElementById("loginPassword").value = "";
+            openModal("loginModal");
+        });
         document.getElementById("openRegisterBtn").addEventListener("click", () => openModal("registerModal"));
     }
 }
@@ -879,6 +882,7 @@ function init() {
             showToast("Účet byl vytvořen! Nyní se můžete přihlásit.");
             openModal("loginModal");
             document.getElementById("loginEmail").value = dto.email;
+            document.getElementById("loginPassword").value = "";
         } catch (err) {
             showToast(err.message, true);
         }
