@@ -47,8 +47,8 @@ public class UserServiceImplTest {
         when(userRepository.findById(0L))
                 .thenReturn(Optional.of(user));
         UserDto result = userService.findById(0L);
-        assertThat(result.getFirstName().equals("Jan"));
-        assertThat(result.getLastName().equals("Novák"));
+        assertThat(result.getFirstName().equals("Jan")).isTrue();
+        assertThat(result.getLastName().equals("Novák")).isTrue();
     }
 
     @Test
