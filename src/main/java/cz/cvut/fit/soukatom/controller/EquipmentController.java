@@ -63,6 +63,7 @@ public class EquipmentController {
     @Operation(summary = "Delete equipment")
     @ApiResponse(responseCode = "204", description = "Equipment deleted")
     @ApiResponse(responseCode = "404", description = "Equipment not found", content = @Content)
+    @ApiResponse(responseCode = "409", description = "Equipment is referenced by a rental", content = @Content)
     @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable(value = "id") Long id) {

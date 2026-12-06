@@ -14,6 +14,8 @@ import java.util.List;
 public interface RentalRepository extends JpaRepository<Rental, Long> {
     List<Rental> findByUser(User user);
 
+    boolean existsByEquipmentList_EquipmentId(Long equipmentId);
+
     @Query("""
         SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END
         FROM Rental r

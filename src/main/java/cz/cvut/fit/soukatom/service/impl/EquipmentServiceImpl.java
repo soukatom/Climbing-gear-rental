@@ -7,9 +7,12 @@ import cz.cvut.fit.soukatom.dto.mapper.EquipmentMapper;
 import cz.cvut.fit.soukatom.entity.Equipment;
 import cz.cvut.fit.soukatom.exception.EntityAlreadyExistsException;
 import cz.cvut.fit.soukatom.exception.EntityNotFoundException;
+import cz.cvut.fit.soukatom.exception.IllegalStateException;
 import cz.cvut.fit.soukatom.repository.EquipmentRepository;
+import cz.cvut.fit.soukatom.repository.RentalRepository;
 import cz.cvut.fit.soukatom.service.EquipmentService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -17,10 +20,12 @@ import java.util.List;
 public class EquipmentServiceImpl implements EquipmentService {
 
     private final EquipmentRepository equipmentRepository;
+    private final RentalRepository rentalRepository;
     private final EquipmentMapper equipmentMapper;
 
-    public EquipmentServiceImpl(EquipmentRepository equipmentRepository, EquipmentMapper equipmentMapper) {
+    public EquipmentServiceImpl(EquipmentRepository equipmentRepository, RentalRepository rentalRepository, EquipmentMapper equipmentMapper) {
         this.equipmentRepository = equipmentRepository;
+        this.rentalRepository = rentalRepository;
         this.equipmentMapper = equipmentMapper;
     }
 
@@ -61,8 +66,12 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     @Override
+    @Transactional
     public void delete(Long equipmentId) {
         Equipment equipment = getEntityById(equipmentId);
+        if (rentalRepository.existsByEquipmentList_EquipmentId(equipmentId)) {
+            throw new IllegalStateException("Cannot delete equipment that is or has been part of a rental");
+        }
         equipmentRepository.delete(equipment);
     }
 }
