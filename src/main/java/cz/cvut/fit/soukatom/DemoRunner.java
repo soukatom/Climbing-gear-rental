@@ -66,7 +66,7 @@ public class DemoRunner implements CommandLineRunner {
 
     private void createUserIfMissing(String firstName, String lastName, LocalDate birthDate,
                                      String phone, String email, String rawPassword, UserRole role) {
-        if (!userRepository.existsByEmail(email)) {
+        if (!userRepository.existsByEmail(email) && !userRepository.existsByPhone(phone)) {
             User user = new User(firstName, lastName, birthDate, phone, email, passwordEncoder.encode(rawPassword));
             user.setRole(role);
             userRepository.save(user);
