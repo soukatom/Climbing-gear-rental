@@ -1,5 +1,7 @@
 # Vertikála — Půjčovna lezeckého vybavení
 
+[![CI](https://github.com/soukatom/Climbing-gear-rental/actions/workflows/ci.yml/badge.svg)](https://github.com/soukatom/Climbing-gear-rental/actions/workflows/ci.yml)
+
 Webová aplikace pro správu půjčovny lezeckého vybavení (semestrální práce z předmětu BI-TJV na FIT ČVUT).  
 Projekt se skládá ze **Spring Boot REST API backendu**, relační databáze **PostgreSQL** a odděleného **webového klienta**.
 
@@ -66,7 +68,7 @@ erDiagram
 - **Backend:** Java 21, Spring Boot 4, Spring WebMVC, Spring Data JPA / Hibernate, Spring Security, MapStruct, Springdoc OpenAPI (Swagger)
 - **Databáze:** PostgreSQL 17 (persistentní úložiště v Docker volume)
 - **Frontend klient:** HTML5, CSS3, modulární Vanilla JS (servírovaný přes Nginx)
-- **Testování & CI:** JUnit 5, Mockito, AssertJ, MockMvc, H2 in-memory DB, GitLab CI
+- **Testování & CI:** JUnit 5, Mockito, AssertJ, MockMvc, H2 in-memory DB, GitHub Actions
 
 ---
 
@@ -113,8 +115,8 @@ Pro spuštění celé aplikace jedním příkazem potřebujete pouze **Docker** 
 
 ### 1. Klonování repozitáře
 ```bash
-git clone https://gitlab.fit.cvut.cz/soukatom/tjv-semestral-soukatom.git
-cd tjv-semestral-soukatom
+git clone https://github.com/soukatom/Climbing-gear-rental.git
+cd Climbing-gear-rental
 ```
 
 ### 2. Spuštění celé aplikace přes Docker Compose (doporučeno)
